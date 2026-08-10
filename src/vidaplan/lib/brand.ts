@@ -25,6 +25,7 @@ const ITEM = {
   sonhos: { to: "/vidaplan/app/sonhos", label: "Meus Sonhos", icon: Sparkles, short: "Sonhos" },
   independencia: { to: "/vidaplan/app/independencia", label: "Independência", icon: Sunrise, short: "Indep." },
   realidade: { to: "/vidaplan/app/realidade", label: "Minha Realidade", icon: Wallet, short: "Realidade" },
+  // Mantido para a rota antiga não quebrar; fora de todos os menus.
   carteira: { to: "/vidaplan/app/carteira", label: "Conectar Banco", icon: Landmark, short: "Banco" },
   projecao: { to: "/vidaplan/app/projecao", label: "Projeção", icon: LineChart, short: "Projeção" },
   plano: { to: "/vidaplan/app/plano", label: "Plano de Ação", icon: ClipboardList, short: "Plano" },
@@ -35,18 +36,20 @@ const ITEM = {
 } satisfies Record<string, VidaPlanNavItem>;
 
 // CLIENTE: só as ferramentas do plano de vida (sem cockpit de consultor).
+// `carteira` (Conectar Banco / Open Finance) está fora de propósito: a
+// leitura das contas volta quando for por extrato, dentro da Íris.
 export const VIDAPLAN_NAV_CLIENTE: VidaPlanNavItem[] = [
   ITEM.painel, ITEM.sonhos, ITEM.independencia, ITEM.realidade,
-  ITEM.carteira, ITEM.projecao, ITEM.plano, ITEM.progresso, ITEM.ia,
+  ITEM.projecao, ITEM.plano, ITEM.progresso, ITEM.ia,
 ];
 // ASSESSOR: cockpit (Clientes, Marca) no topo + acesso ao plano p/ demonstrar.
 export const VIDAPLAN_NAV_CONSULTOR: VidaPlanNavItem[] = [
-  ITEM.clientes, ITEM.marca, ITEM.painel, ITEM.realidade, ITEM.carteira, ITEM.projecao, ITEM.ia,
+  ITEM.clientes, ITEM.marca, ITEM.painel, ITEM.realidade, ITEM.projecao, ITEM.ia,
 ];
 
 // Compat: menu padrão (cliente) para telas que ainda importam VIDAPLAN_NAV.
 export const VIDAPLAN_NAV = VIDAPLAN_NAV_CLIENTE;
 
-export const VIDAPLAN_NAV_MOBILE_CLIENTE: VidaPlanNavItem[] = [ITEM.painel, ITEM.sonhos, ITEM.realidade, ITEM.carteira, ITEM.progresso];
-export const VIDAPLAN_NAV_MOBILE_CONSULTOR: VidaPlanNavItem[] = [ITEM.clientes, ITEM.marca, ITEM.painel, ITEM.carteira, ITEM.ia];
+export const VIDAPLAN_NAV_MOBILE_CLIENTE: VidaPlanNavItem[] = [ITEM.painel, ITEM.sonhos, ITEM.realidade, ITEM.plano, ITEM.progresso];
+export const VIDAPLAN_NAV_MOBILE_CONSULTOR: VidaPlanNavItem[] = [ITEM.clientes, ITEM.marca, ITEM.painel, ITEM.projecao, ITEM.ia];
 export const VIDAPLAN_NAV_MOBILE = VIDAPLAN_NAV_MOBILE_CLIENTE;

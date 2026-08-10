@@ -7,10 +7,9 @@ import logoBranca from "@/assets/logo-branca.png";
 import { useAuth } from "@/contexts/AuthContext";
 import { VIDAPLAN, VIDAPLAN_NAV_CLIENTE, VIDAPLAN_NAV_CONSULTOR, VIDAPLAN_NAV_MOBILE_CLIENTE, VIDAPLAN_NAV_MOBILE_CONSULTOR } from "../lib/brand";
 import { useVidaPlan, brl0 } from "../state/VidaPlanContext";
-import { useSubscription } from "../state/useSubscription";
 import { useBrand } from "../state/useBrand";
 import { useConsultorPerfil } from "../state/ConsultorPerfil";
-import { LogOut, Check, Loader2, Sparkles, Briefcase } from "lucide-react";
+import { LogOut, Check, Loader2, Briefcase } from "lucide-react";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -27,13 +26,11 @@ const SaveBadge = ({ state }: { state: "idle" | "saving" | "saved" }) => {
 const VidaPlanLayout = () => {
   const { plan, hydrated, saveState } = useVidaPlan();
   const { user, signOut } = useAuth();
-  const { isPremium, status, daysLeft } = useSubscription();
   const { isConsultor, consultorAtivo, diasTrial } = useConsultorPerfil();
   const marca = useBrand();
   const navigate = useNavigate();
 
   const sair = async () => { await signOut(); navigate("/vidaplan/login", { replace: true }); };
-  const goldLabel = !isPremium ? "Seja GOLD" : status === "trial" ? `GOLD · ${daysLeft}d` : "GOLD ativo";
 
   // Menu separado por papel: assessor vê o cockpit; cliente vê o plano.
   const nav = isConsultor ? VIDAPLAN_NAV_CONSULTOR : VIDAPLAN_NAV_CLIENTE;
@@ -91,13 +88,7 @@ const VidaPlanLayout = () => {
             className="shrink-0 mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold bg-[#E2A03F]/15 text-[#E2A03F] transition-colors">
             <Briefcase className="h-4 w-4" /> {consultorAtivo ? (diasTrial != null ? `Plano Consultor · ${diasTrial}d` : "Plano Consultor ativo") : "Ativar Plano Consultor"}
           </Link>
-        ) : (
-          <Link to="/vidaplan/app/assinar"
-            className={cn("shrink-0 mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
-              isPremium ? "bg-[#E2A03F]/15 text-[#E2A03F]" : "bg-[#E29578] text-[#16314f] hover:bg-[#eaa98e]")}>
-            <Sparkles className="h-4 w-4" /> {goldLabel}
-          </Link>
-        )}
+        ) : null}
 
         {/* Perfil + sair (sempre visível) */}
         <div className="shrink-0 mt-2 border-t border-white/10 pt-2.5">
