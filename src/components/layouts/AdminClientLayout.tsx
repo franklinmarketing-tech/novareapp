@@ -465,7 +465,7 @@ const AdminClientLayout = () => {
           <Outlet />
         </PageTransition>
       </div>
-      <TrilhaGuiaIA />
+      <TrilhaGuiaIA clientId={clientId} />
     </ClientProvider>
   );
 };
