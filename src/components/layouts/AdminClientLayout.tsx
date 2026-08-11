@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import { ClientProvider } from "@/contexts/ClientContext";
+import TrilhaGuiaIA from "@/components/admin/TrilhaGuiaIA";
 
 const statusMap: Record<string, { label: string; variant: string; dot: string }> = {
   onboarding_pendente: { label: "Onboarding Pendente", variant: "warning", dot: "bg-amber-500" },
@@ -464,6 +465,7 @@ const AdminClientLayout = () => {
           <Outlet />
         </PageTransition>
       </div>
+      <TrilhaGuiaIA />
     </ClientProvider>
   );
 };
