@@ -30,7 +30,7 @@ import {
   Pencil, Save, X,
   User, Wallet, Receipt, CreditCard, Building2, Shield, Target, Brain,
   TrendingUp, TrendingDown, Landmark, type LucideIcon,
-  PiggyBank, CalendarDays, Lock, Unlock, Flag, ChevronLeft, ChevronRight,
+  PiggyBank, CalendarDays, Lock, Unlock, Flag, ChevronLeft, ChevronRight, AlertTriangle,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -200,7 +200,7 @@ const KpiCard = ({ icon: Icon, label, value, color }: { icon: LucideIcon; label:
 );
 
 const ClientOnboarding = () => {
-  const { clientId } = useClientId();
+  const { clientId, clientSlug } = useClientId();
   const navigate = useNavigate();
   const [editingDialog, setEditingDialog] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -234,6 +234,12 @@ const ClientOnboarding = () => {
   const [reopening, setReopening] = useState(false);
   const baselineMonth = availableMonths.length > 0 ? availableMonths[0] : null;
   const isLocked = selectedMonth ? closedMonths.has(selectedMonth) : false;
+  // Mês PASSADO ainda aberto (antes do mês atual do calendário) — trava a trilha,
+  // pois é o fechamento que gera o próximo mês. Guia o consultor a fechá-lo.
+  const pendingClose = useMemo(() => {
+    const cur = currentMonthRef();
+    return availableMonths.find((m) => m < cur && !closedMonths.has(m)) || null;
+  }, [availableMonths, closedMonths]);
 
   const handleReopen = async () => {
     if (!selectedMonth) return;
@@ -681,6 +687,30 @@ const ClientOnboarding = () => {
         </DialogContent>
       </Dialog>
 
+
+      {/* ── Guia da trilha: mês passado ainda aberto ── */}
+      {pendingClose && (
+        <div className="rounded-2xl border-2 border-amber-400/70 bg-amber-50/70 dark:bg-amber-950/30 p-4 flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-amber-900 dark:text-amber-200">
+              Trilha travada: {monthRefLabel(pendingClose)} ainda não foi fechado
+            </p>
+            <p className="text-sm text-amber-800/80 dark:text-amber-300/80 mt-0.5">
+              É o <strong>fechamento</strong> que gera o próximo mês do cliente. Feche <strong>{monthRefLabel(pendingClose)}</strong> para
+              criar o mês seguinte automaticamente (com os dados atualizados) e seguir a jornada. Enquanto ficar aberto, os meses seguintes não avançam sozinhos.
+            </p>
+          </div>
+          <Button
+            onClick={() => { setSelectedMonth(pendingClose); navigate(`/admin/cliente/${clientSlug}/acompanhamento`); }}
+            className="gap-2 bg-amber-600 hover:bg-amber-700 text-white shrink-0"
+          >
+            <Lock className="h-4 w-4" /> Fechar {monthRefLabel(pendingClose).split(" ")[0]}
+          </Button>
+        </div>
+      )}
 
       {/* ── Filtro de mês ── */}
       {availableMonths.length > 0 && (
