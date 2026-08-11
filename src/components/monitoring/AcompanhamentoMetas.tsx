@@ -127,7 +127,8 @@ function sectionBorderColor(sourceTable: string): string {
 const isReduceTable = (t?: string) => t === "expenses" || t === "debts";
 
 interface MetaCalc {
-  progresso: number;        // 0..100 (barra e % do card)
+  progressoReal: number;    // % exibida — atravessa o zero: <0 recuo, 0..100, >100 superou
+  progresso: number;        // 0..100 (barra + persistência, compatível com outros módulos)
   desvio: number;           // atual - alvo (assinado)
   metaAtingida: boolean;    // ÚNICA condição pra banner/arquivar
   realizada: number;        // redução/aumento já conseguido
@@ -138,6 +139,10 @@ interface MetaCalc {
   desvioRuim: boolean;      // true = pintar de vermelho
   isReducing: boolean;
 }
+
+// Cor da % pela faixa: recuo (vermelho) · a caminho (âmbar) · atingiu/superou (verde)
+const pctScaleText = (real: number) => real < 0 ? "text-rose-600" : real >= 100 ? "text-emerald-600" : "text-amber-600";
+const pctScaleBar = (real: number) => real < 0 ? "bg-rose-500" : real >= 100 ? "bg-emerald-500" : "bg-amber-500";
 
 function computeMeta(
   inicial: number | null | undefined,
@@ -154,13 +159,14 @@ function computeMeta(
   const necessaria = isReducing ? ini - tgt : tgt - ini;
   const metaAtingida = isReducing ? cur <= tgt : cur >= tgt;
   const rawPct = necessaria !== 0 ? (realizada / necessaria) * 100 : (metaAtingida ? 100 : 0);
-  const progresso = Math.max(0, Math.min(100, Math.round(rawPct)));
+  const progressoReal = Math.round(rawPct);                    // pode ser < 0 (recuo) ou > 100 (superou)
+  const progresso = Math.max(0, Math.min(100, progressoReal)); // barra + persistência
   const desvio = cur - tgt;
   const faltam = Math.max(0, isReducing ? cur - tgt : tgt - cur);
   const superouValor = isReducing ? Math.max(0, tgt - cur) : Math.max(0, cur - tgt);
   const aumentouCadastro = isReducing && temInicial && cur > ini ? cur - ini : 0;
   const desvioRuim = isReducing ? desvio > 0 : desvio < 0;
-  return { progresso, desvio, metaAtingida, realizada, necessaria, faltam, superouValor, aumentouCadastro, desvioRuim, isReducing };
+  return { progressoReal, progresso, desvio, metaAtingida, realizada, necessaria, faltam, superouValor, aumentouCadastro, desvioRuim, isReducing };
 }
 
 // Frase de status pra leitura profissional imediata (bateu ou não, e por quanto).
@@ -230,13 +236,12 @@ function MetaAcompRow({
   const atualUsado = valor.trim() !== "" ? valorNum : (latestEntry?.valor_atual ?? null);
   // recalcula sempre a partir de cadastrado/alvo/atual — não confia no % persistido antigo
   const metaCalc = computeMeta(meta.current_value, alvoNum, atualUsado, isReducing);
-  const pct = metaCalc ? metaCalc.progresso : null;
-  const pctColorCls = metaCalc ? (metaCalc.metaAtingida ? "text-emerald-600" : metaCalc.desvioRuim ? "text-rose-600" : "text-amber-600") : "text-muted-foreground";
-  const pctBarCls = metaCalc ? (metaCalc.metaAtingida ? "bg-emerald-500" : metaCalc.desvioRuim ? "bg-rose-500" : "bg-amber-500") : "bg-muted-foreground/30";
+  const pct = metaCalc ? metaCalc.progressoReal : null; // % com sinal (pode ser negativa ou > 100)
+  const pctColorCls = metaCalc ? pctScaleText(metaCalc.progressoReal) : "text-muted-foreground";
 
   const prevEntry = history[1];
   const prevPct = prevEntry
-    ? computeMeta(meta.current_value, meta.meta_valor ?? prevEntry.valor_meta, prevEntry.valor_atual, isReducing)?.progresso ?? null
+    ? computeMeta(meta.current_value, meta.meta_valor ?? prevEntry.valor_meta, prevEntry.valor_atual, isReducing)?.progressoReal ?? null
     : null;
   const dir = inferDirection(meta.source_table);
   const DirIcon = dir.icon;
@@ -353,12 +358,12 @@ function MetaAcompRow({
         )}
       </div>
 
-      {/* ── Barra de progresso full-width ── */}
-      {pct != null && (
+      {/* ── Barra full-width: preenche pela magnitude; recuo aparece em vermelho ── */}
+      {pct != null && metaCalc && (
         <div className="h-[4px] bg-muted">
           <div
-            className={cn("h-full transition-all duration-500", pctBarCls)}
-            style={{ width: `${Math.min(pct, 100)}%` }}
+            className={cn("h-full transition-all duration-500", pctScaleBar(metaCalc.progressoReal))}
+            style={{ width: `${Math.min(Math.abs(metaCalc.progressoReal), 100)}%` }}
           />
         </div>
       )}
@@ -367,7 +372,7 @@ function MetaAcompRow({
       {metaCalc && alvoNum != null && atualUsado != null && (() => {
         const tone = metaCalc.metaAtingida
           ? { bg: "bg-emerald-50/70 dark:bg-emerald-950/30", border: "border-emerald-300/50", text: "text-emerald-800 dark:text-emerald-300" }
-          : metaCalc.desvioRuim
+          : metaCalc.progressoReal < 0
             ? { bg: "bg-rose-50/70 dark:bg-rose-950/30", border: "border-rose-300/50", text: "text-rose-800 dark:text-rose-300" }
             : { bg: "bg-amber-50/70 dark:bg-amber-950/30", border: "border-amber-300/50", text: "text-amber-800 dark:text-amber-300" };
         return (
@@ -615,8 +620,8 @@ function MetaAcompRow({
                         ) : null;
                         return (
                           <>
-                            <span className={cn("font-semibold", emc.metaAtingida ? "text-emerald-600" : emc.desvioRuim ? "text-rose-600" : "text-amber-600")}>
-                              {emc.progresso}%
+                            <span className={cn("font-semibold", pctScaleText(emc.progressoReal))}>
+                              {emc.progressoReal}%
                             </span>
                             {emc.desvio !== 0 && (
                               <span className={cn("tabular-nums font-medium", emc.desvioRuim ? "text-rose-600" : "text-emerald-600")}>
