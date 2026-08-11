@@ -47,6 +47,17 @@ const currentMonthRef = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
 };
+// Todos os meses (YYYY-MM-01) entre dois refs, inclusive — evita "buracos" no seletor.
+const monthsInRange = (minRef: string, maxRef: string): string[] => {
+  const out: string[] = [];
+  let [y, m] = minRef.split("-").map(Number);
+  const [ey, em] = maxRef.split("-").map(Number);
+  while (y < ey || (y === ey && m <= em)) {
+    out.push(`${y}-${String(m).padStart(2, "0")}-01`);
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  return out;
+};
 
 const formatCurrency = (v: string | number) => {
   const n = typeof v === "string" ? parseFloat(v) : v;
@@ -273,6 +284,14 @@ const ClientOnboarding = () => {
           if (c.status !== "reaberto") closedSet.add(ref);
         }
       });
+      // Preenche o intervalo contínuo (do mês mais antigo até o atual/último) —
+      // senão um mês sem dados nem fechamento some do seletor (ex.: Julho entre Junho e Agosto).
+      const bounds = Array.from(set);
+      if (bounds.length) {
+        const min = bounds.reduce((a, b) => (a < b ? a : b));
+        const max = bounds.reduce((a, b) => (a > b ? a : b));
+        monthsInRange(min, max).forEach((mr) => set.add(mr));
+      }
       const sorted = Array.from(set).sort();
       setAvailableMonths(sorted);
       setClosedMonths(closedSet);
