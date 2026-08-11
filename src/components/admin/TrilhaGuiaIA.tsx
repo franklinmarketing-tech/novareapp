@@ -47,7 +47,8 @@ const TrilhaGuiaIA = ({ clientId }: { clientId: string | null }) => {
     let cancel = false;
     (async () => {
       try {
-        const q = (t: string) => supabase.from(t).select("month_ref").eq("client_id", clientId).not("month_ref", "is", null);
+        type Tbl = "income" | "expenses" | "debts" | "assets" | "insurance" | "goals";
+        const q = (t: Tbl) => supabase.from(t).select("month_ref").eq("client_id", clientId).not("month_ref", "is", null);
         const [inc, exp, debt, ast, ins, gls, clos, metas] = await Promise.all([
           q("income"), q("expenses"), q("debts"), q("assets"), q("insurance"), q("goals"),
           supabase.from("monthly_closings").select("month_ref, status").eq("client_id", clientId),
