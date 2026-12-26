@@ -7,7 +7,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+const RESEND_API = "https://api.resend.com";
 const FROM_ADDRESS = "Novare <suporte@novareapp.com.br>";
 const APP_URL = "https://novareapp.com.br";
 const PRIMARY = "#1E3A5F";
@@ -101,9 +101,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY_1") || Deno.env.get("RESEND_API_KEY");
-    if (!LOVABLE_API_KEY || !RESEND_API_KEY) throw new Error("Email creds missing");
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") || Deno.env.get("RESEND_API_KEY_1");
+    if (!RESEND_API_KEY) throw new Error("Email creds missing");
 
     const replyTo = callerEmail ?? "contato@novareapp.com.br";
 
@@ -111,12 +110,11 @@ Deno.serve(async (req) => {
     let errorMessage: string | null = null;
     let resendId: string | null = null;
     try {
-      const res = await fetch(`${GATEWAY_URL}/emails`, {
+      const res = await fetch(`${RESEND_API}/emails`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "X-Connection-Api-Key": RESEND_API_KEY,
+          Authorization: `Bearer ${RESEND_API_KEY}`,
         },
         body: JSON.stringify({
           from: FROM_ADDRESS,

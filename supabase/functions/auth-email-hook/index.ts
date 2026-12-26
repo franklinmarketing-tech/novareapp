@@ -13,14 +13,14 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? Deno.env.get("RESEND_AP
 const HOOK_SECRET = Deno.env.get("SEND_EMAIL_HOOK_SECRET");
 const RESEND_API = "https://api.resend.com";
 const PUBLIC_APP_URL = Deno.env.get("PUBLIC_APP_URL") ?? "https://novareapp.com.br";
-// URL pública do logo (com fallback pra .lovable.app que responde 200 direto, sem redirects que o Gmail bloqueia)
-const LOGO_URL = "https://novareapp.lovable.app/logo-novare-email.png";
+// URL pública do logo (endereço .vercel.app responde 200 direto, sem redirects que o Gmail bloqueia)
+const LOGO_URL = "https://novareapp.vercel.app/logo-novare-email.png";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://hjikeevfzfswqydduars.supabase.co";
-const FROM = "Novare Planejamento <planejamento@novareapp.com.br>";
+const FROM = "Novare <planejamento@novareapp.com.br>";
 
 const subjects: Record<string, string> = {
-  signup: "Confirme seu email · Novare",
-  recovery: "Redefinir senha · Novare",
+  signup: "Confirme o seu e-mail · Novare",
+  recovery: "Crie a sua nova senha · Novare",
   invite: "Você foi convidado · Novare",
   magiclink: "Seu link de acesso · Novare",
   email_change: "Confirmação de alteração de email · Novare",
@@ -37,8 +37,8 @@ const headings: Record<string, string> = {
 };
 
 const intros: Record<string, string> = {
-  signup: "Estamos felizes em ter você. Confirme seu email para começar seu planejamento financeiro:",
-  recovery: "Recebemos uma solicitação para redefinir sua senha. Clique no botão abaixo para criar uma nova senha:",
+  signup: "Que bom ter você aqui! Falta só confirmar o seu e-mail para ativar a conta. Abra o link neste mesmo aparelho em que você se cadastrou:",
+  recovery: "Recebemos um pedido para criar uma nova senha. Clique no botão abaixo — de preferência neste mesmo aparelho em que você pediu. O link vale uma vez só:",
   invite: "Você foi convidado a acessar a plataforma Novare. Clique no botão abaixo para ativar sua conta:",
   magiclink: "Use o link abaixo para acessar sua conta com segurança:",
   email_change: "Confirme a alteração do seu email clicando no botão abaixo:",
@@ -46,8 +46,8 @@ const intros: Record<string, string> = {
 };
 
 const ctas: Record<string, string> = {
-  signup: "Confirmar email",
-  recovery: "Redefinir senha",
+  signup: "Confirmar meu e-mail",
+  recovery: "Criar nova senha",
   invite: "Ativar conta",
   magiclink: "Acessar plataforma",
   email_change: "Confirmar novo email",
@@ -80,16 +80,16 @@ function buildEmailHtml(params: {
         <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background-color:#ffffff;border-radius:16px;border:1px solid #e5e7eb;overflow:hidden;">
           <!-- Header with brand -->
           <tr>
-            <td style="background:linear-gradient(145deg,hsl(220,40%,13%),hsl(220,45%,8%));padding:32px 40px;text-align:left;">
+            <td bgcolor="#16314f" style="background-color:#16314f;background-image:linear-gradient(145deg,#16314f,#0e1f33);padding:32px 40px;text-align:left;">
               <img src="${LOGO_URL}" alt="Novare" width="120" style="display:block;height:auto;max-width:120px;margin-bottom:8px;border:0;outline:none;text-decoration:none;" />
-              <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:0.18em;margin-top:4px;">Consultoria Financeira</div>
+              <div style="color:#9fb3c8;font-size:11px;text-transform:uppercase;letter-spacing:0.18em;margin-top:4px;">Consultoria Financeira</div>
             </td>
           </tr>
 
           <!-- Content -->
           <tr>
             <td style="padding:40px;">
-              <h1 style="margin:0 0 16px;font-size:24px;font-weight:600;color:#111827;letter-spacing:-0.02em;">${heading}</h1>
+              <h1 style="margin:0 0 16px;font-size:24px;font-weight:700;color:#16314f;letter-spacing:-0.02em;">${heading}</h1>
               <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4b5563;">Olá,</p>
               <p style="margin:0 0 32px;font-size:15px;line-height:1.6;color:#4b5563;">${intro}</p>
 
@@ -99,16 +99,16 @@ function buildEmailHtml(params: {
               </div>
               ` : `
               <div style="text-align:center;margin:0 0 32px;">
-                <a href="${actionUrl}" style="display:inline-block;background-color:hsl(160,55%,40%);color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:15px;font-weight:500;box-shadow:0 4px 14px hsl(160,55%,40%,0.3);">${cta}</a>
+                <a href="${actionUrl}" style="display:inline-block;background-color:#e8703a;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:15px;font-weight:700;">${cta}</a>
               </div>
               <p style="margin:0 0 8px;font-size:13px;color:#6b7280;">Ou copie e cole este link no navegador:</p>
-              <p style="margin:0 0 32px;font-size:12px;color:hsl(160,55%,35%);word-break:break-all;">${actionUrl}</p>
+              <p style="margin:0 0 32px;font-size:12px;color:#16314f;word-break:break-all;">${actionUrl}</p>
               `}
 
               <hr style="border:none;border-top:1px solid #e5e7eb;margin:32px 0;" />
               <p style="margin:0;font-size:12px;line-height:1.6;color:#9ca3af;">
-                Se você não solicitou este email, pode ignorá-lo com segurança.<br />
-                Este email foi enviado para <strong style="color:#6b7280;">${recipient}</strong>.
+                Se não foi você que pediu, pode ignorar este e-mail com segurança — nada muda na sua conta.<br />
+                Este e-mail foi enviado para <strong style="color:#6b7280;">${recipient}</strong>.
               </p>
             </td>
           </tr>
